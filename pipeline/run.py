@@ -1,5 +1,7 @@
 from pipeline.stage import stage_raw
 from pipeline.reference import load_reference
+from pipeline.clean import clean_r1
+from pipeline.db import get_engine
 
 def main():
     batch_id, n_rows, df = stage_raw()
@@ -13,6 +15,8 @@ def main():
     print("== Load reference data")
     load_reference()
 
+    print("== Clean: R1 duplicates")
+    clean_r1(get_engine(), batch_id)
 
     # Quick sanity checks on the raw data
     n_c = df["invoice"].fillna("").str.startswith("C").sum()

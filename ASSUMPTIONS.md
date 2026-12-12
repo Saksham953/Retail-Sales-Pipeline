@@ -9,7 +9,7 @@
 - **FX calendar (R7):** Rates are filled forward over every calendar day from the first rate (2009-10-30) to the last rate (2012-01-31), giving 824 days. The calendar runs past the invoice period, which is harmless because lookups only use dates in the data. Each day stores the date of the rate used (`rate_source_date`).
 
 ## R1: Duplicates
-(to be written)
+R1 (duplicates): A row is a duplicate when all eight source fields (Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country) match an earlier row exactly. Comparison is case-sensitive, does not ignore spaces, and treats blanks as equal to other blanks. The first occurrence is kept. Each removed row is logged with its source line number. Checked in MySQL with a binary-collation DISTINCT: removed 34,335 rows, leaving 1,033,036.
 
 ## R2: Cancellations
 (to be written)
