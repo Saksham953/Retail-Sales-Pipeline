@@ -61,3 +61,28 @@ def r2_log_rows(df, flags, batch_id):
             "action": "flagged",
         }))
     return pd.concat(rows, ignore_index=True)
+
+# ---------- R3: customer IDs ----------
+
+PLACEHOLDER_CUSTOMER = 0
+
+
+def apply_r3(df):
+    """R3: return (normalised customer_id, is_blank).
+
+    Blank IDs map to the placeholder. Float text such as '13085.0' becomes 13085.
+    Any other format raises an error rather than being guessed.
+    """
+    raw = df["customer_id"]
+    is_blank = raw.isna() | (raw.fillna("").str.strip() == "")
+    float_text = raw.fillna("").str.fullmatch(r"\d+\.0")
+    unexpected = ~is_blank & ~float_text
+    if unexpected.any():
+        bad = raw[unexpected].unique()[:5].tolist()
+        raise ValueError(f"Unexpected customer_id formats: {bad}")
+
+    out = pd.Series(PLACEHOLDER_CUSTOMER, index=df.index, dtype="int64")
+    out[float_text] = (
+        raw[float_text].str.replace(r"\.0$", "", regex=True).astype("int64")
+    )
+    return out, is_blank

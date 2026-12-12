@@ -15,7 +15,7 @@ R1 (duplicates): A row is a duplicate when all eight source fields (Invoice, Sto
 R2 (cancellations and write-offs): Nothing is removed. Cancellations (invoice starts with C): 19,494 lines, flagged is_cancellation. Write-offs (normal invoice, negative quantity): 3,457 lines, flagged is_write_off. One cancellation line has positive quantity (source row 76801, invoice C496350, stock code M, "Manual", £373.57, no customer). It is flagged cancel_sign_anomaly. Its stock code marks it as a manual adjustment, not a sale, so it is excluded from revenue here and also excluded by R4.
 
 ## R3: Blank customer IDs
-(to be written)
+R3 (blank customer IDs): Checked in MySQL before writing the rule. All 1,067,371 lines are either blank (243,007) or a whole-number float stored as text, such as 13085.0 (824,364). No other formats occur. Blank IDs are kept and mapped to placeholder customer 0, and are excluded from per-customer metrics. Float IDs are converted to integers by stripping the .0 suffix.
 
 ## R4: Non-product codes
 (see Reference data above, then add how flagged lines are treated in the fact table)

@@ -1,5 +1,6 @@
 import pandas as pd
-from pipeline.rules import apply_r2
+import pytest 
+from pipeline.rules import apply_r2, apply_r3, PLACEHOLDER_CUSTOMER
 
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
@@ -17,3 +18,18 @@ def test_r2_never_flags_a_positive_normal_sale():
     df = pd.DataFrame({"invoice": ["536367"], "quantity": ["6"]})
     f = apply_r2(df)
     assert not f.any(axis=None)
+
+    from pipeline.rules import apply_r3, PLACEHOLDER_CUSTOMER
+
+
+def test_r3_maps_blanks_to_placeholder_and_strips_float_suffix():
+    df = pd.DataFrame({"customer_id": ["13085.0", None, "12583.0"]})
+    cust, is_blank = apply_r3(df)
+    assert cust.tolist() == [13085, PLACEHOLDER_CUSTOMER, 12583]
+    assert is_blank.tolist() == [False, True, False]
+
+
+def test_r3_rejects_unexpected_formats():
+    df = pd.DataFrame({"customer_id": ["ABC"]})
+    with pytest.raises(ValueError):
+        apply_r3(df)
