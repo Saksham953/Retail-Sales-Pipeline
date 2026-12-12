@@ -218,3 +218,22 @@ def r7_log_rows(df, lookup, batch_id):
         "issue_detail": "No GBP/USD rate on or before the invoice date, excluded from USD",
         "action": "rejected",
     })
+
+# ---------- R8: country and region ----------
+
+def apply_r8(df, country_map):
+    """R8: map Country to country_name and region.
+
+    country_map is indexed by country_raw, with columns country_name and region.
+    Values that map to 'Unknown' are kept as Unknown. Any value with no mapping
+    raises an error rather than being guessed or left as NULL.
+    """
+    unmapped = ~df["country"].isin(country_map.index)
+    if unmapped.any():
+        bad = df.loc[unmapped, "country"].unique()[:5].tolist()
+        raise ValueError(f"Countries with no mapping: {bad}")
+
+    name = df["country"].map(country_map["country_name"])
+    region = df["country"].map(country_map["region"])
+    is_unknown = name.eq("Unknown")
+    return name, region, is_unknown

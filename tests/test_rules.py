@@ -9,6 +9,9 @@ from datetime import date
 from decimal import Decimal
 from pipeline.rules import (apply_r2, apply_r3, apply_r4, apply_r5, apply_r6,
                             apply_r7_lookup, apply_r7_usd, money, PLACEHOLDER_CUSTOMER)
+from pipeline.rules import (apply_r2, apply_r3, apply_r4, apply_r5, apply_r6,
+                            apply_r7_lookup, apply_r7_usd, apply_r8,
+                            money, PLACEHOLDER_CUSTOMER)
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
     df = pd.DataFrame({
@@ -94,3 +97,16 @@ def test_r7_usd_is_exact_decimal():
     look = pd.DataFrame({"rate": [Decimal("1.5620")], "has_rate": [True]})
     usd = apply_r7_usd(gbp, look)
     assert usd.iloc[0] == Decimal("15.6200")
+
+def test_r8_keeps_unknown_countries_as_unknown_and_rejects_unmapped():
+    cmap = pd.DataFrame(
+        {"country_name": ["France", "Unknown"], "region": ["Western Europe", "Unknown"]},
+        index=pd.Index(["France", "Unspecified"], name="country_raw"),
+    )
+    df = pd.DataFrame({"country": ["France", "Unspecified"]})
+    name, region, is_unknown = apply_r8(df, cmap)
+    assert name.tolist() == ["France", "Unknown"]
+    assert is_unknown.tolist() == [False, True]
+
+    with pytest.raises(ValueError):
+        apply_r8(pd.DataFrame({"country": ["Atlantis"]}), cmap)

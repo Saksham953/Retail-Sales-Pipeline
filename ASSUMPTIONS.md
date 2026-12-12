@@ -30,4 +30,4 @@ R6 (line totals): gross_gbp is quantity × price, computed with Decimal from the
 R7 input checks: invoice_date is stored as ISO text (2009-12-01 07:46:00). All 1,067,371 values convert to DATETIME, with 0 unparsed. The first invoice is 1 Dec 2009 and the last is 9 Dec 2011, both within the FX calendar (30 Oct 2009 to 31 Jan 2012). No invoice precedes the first rate, so R7 logs no pre-rate lines.
 
 ## R8: Country and region
-(to be written)
+R8 (country and region): Country is mapped through country_region.csv on its exact raw value. Two raw values map to Unknown rather than to a real country: Unspecified (756 lines) and European Community (61 lines), 817 lines in total before R1. Both are kept as Unknown, not dropped or guessed. Every other staged country has a mapping, so no line falls through to NULL. European Community is a trading bloc rather than a country, and Unspecified has no country at all, so Unknown is the honest label for both.
