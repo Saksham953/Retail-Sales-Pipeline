@@ -2,6 +2,7 @@ import pandas as pd
 import pytest 
 from pipeline.rules import apply_r2, apply_r3, PLACEHOLDER_CUSTOMER
 from pipeline.rules import apply_r2, apply_r3, apply_r4, PLACEHOLDER_CUSTOMER
+from pipeline.rules import apply_r2, apply_r3, apply_r4, apply_r5, PLACEHOLDER_CUSTOMER
 
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
@@ -39,3 +40,9 @@ def test_r4_matches_codes_case_insensitively_and_ignores_spaces():
     df = pd.DataFrame({"stock_code": ["POST", "post", "M", "m", " DOT ", "84029E", None]})
     flags = apply_r4(df, {"POST", "M", "DOT"})
     assert flags.tolist() == [True, True, True, True, True, False, False]
+
+def test_r5_flags_zero_and_rejects_negative_prices():
+    df = pd.DataFrame({"price": ["1.25", "0", "-3.5", "2.00", "0.00"]})
+    f = apply_r5(df)
+    assert f["is_zero_price"].tolist() == [False, True, False, False, True]
+    assert f["is_negative_price"].tolist() == [False, False, True, False, False]

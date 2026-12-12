@@ -28,10 +28,7 @@ def r1_log_rows(df, mask, batch_id):
 # ---------- R2: cancellations and write-offs ----------
 
 def apply_r2(df):
-    """R2: classify each line. Nothing is removed here, only flagged.
-
-    Returns boolean flags aligned to df's index.
-    """
+    """R2: classify each line. Nothing is removed here, only flagged."""
     qty = pd.to_numeric(df["quantity"], errors="raise")
     is_cancel_inv = df["invoice"].fillna("").str.startswith("C")
 
@@ -62,6 +59,7 @@ def r2_log_rows(df, flags, batch_id):
         }))
     return pd.concat(rows, ignore_index=True)
 
+
 # ---------- R3: customer IDs ----------
 
 PLACEHOLDER_CUSTOMER = 0
@@ -87,7 +85,8 @@ def apply_r3(df):
     )
     return out, is_blank
 
-    # ---------- R4: non-product codes ----------
+
+# ---------- R4: non-product codes ----------
 
 def apply_r4(df, non_product_keys):
     """R4: True for lines whose stock code is a non-product code.
@@ -110,3 +109,48 @@ def r4_log_rows(df, flags, batch_id):
         "issue_detail": "Non-product code (postage, fee or adjustment), excluded from product revenue",
         "action": "flagged",
     })
+
+
+# ---------- R5: odd prices ----------
+
+def apply_r5(df):
+    """R5: flag zero prices (kept, zero revenue) and reject negative prices."""
+    price = pd.to_numeric(df["price"], errors="raise")
+    flags = pd.DataFrame(index=df.index)
+    flags["is_zero_price"] = price == 0
+    flags["is_negative_price"] = price < 0
+    return flags
+
+
+def r5_log_rows(df, flags, batch_id):
+    """Zero-price lines are logged with a sub-type; negative-price lines are rejected."""
+    rows = []
+
+    zero = df.loc[flags["is_zero_price"]]
+    qty = pd.to_numeric(zero["quantity"], errors="raise")
+    detail = qty.map(lambda q: (
+        "Zero price, negative quantity (stock write-off), revenue 0"
+        if q < 0 else
+        "Zero price, positive quantity (free sample), revenue 0"
+    ))
+    rows.append(pd.DataFrame({
+        "batch_id": batch_id,
+        "rule_id": "R5",
+        "source_row": zero["source_row"].astype(int),
+        "invoice": zero["invoice"],
+        "stock_code": zero["stock_code"],
+        "issue_detail": detail,
+        "action": "flagged",
+    }))
+
+    neg = df.loc[flags["is_negative_price"]]
+    rows.append(pd.DataFrame({
+        "batch_id": batch_id,
+        "rule_id": "R5",
+        "source_row": neg["source_row"].astype(int),
+        "invoice": neg["invoice"],
+        "stock_code": neg["stock_code"],
+        "issue_detail": "Negative price (bad-debt adjustment), rejected as a data error",
+        "action": "rejected",
+    }))
+    return pd.concat(rows, ignore_index=True)

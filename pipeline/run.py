@@ -1,6 +1,6 @@
 from pipeline.stage import stage_raw
 from pipeline.reference import load_reference
-from pipeline.clean import clean_r1, clean_r2, clean_r4
+from pipeline.clean import clean_r1, clean_r2, clean_r4, clean_r5
 from pipeline.db import get_engine
 
 
@@ -22,6 +22,9 @@ def main():
 
     print("== Clean: R4 non-product codes")
     clean_r4(engine, batch_id)
+
+    print("== Clean: R5 odd prices")
+    clean_r5(engine, batch_id)
 
 
 if __name__ == "__main__":

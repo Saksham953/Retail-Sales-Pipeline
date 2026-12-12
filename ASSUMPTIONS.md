@@ -21,7 +21,7 @@ R3 (blank customer IDs): Checked in MySQL before writing the rule. All 1,067,371
 R4 (non-product codes): Exclusion follows non_product_codes.csv only, as the brief specifies. Codes are matched on an uppercase, trimmed key, so m matches M (5 lowercase lines). Before R1, 5,786 lines match. After R1 removes duplicates, 5,674 lines are flagged and excluded from product revenue. Five codes are not in the file but their descriptions show they are non-product: CRUK (CRUK Commission, 16 lines), B (Adjust bad debt, 6 lines), and ADJUST2 (Adjustment by Peter, 3 lines). These 25 lines are not flagged, because the file is the stated source of truth. Excluding them would change product revenue, so their effect is reported as a sensitivity figure in RESULTS.md. C3 and GIFT have no description and are left unflagged as unresolved.
 
 ## R5: Odd prices
-(to be written)
+R5 (odd prices): Zero-price lines are flagged and kept. They contribute £0 to revenue, because revenue is quantity × price. Before R1 there are 6,202 zero-price lines. After R1, 6,014 remain. The brief calls them free samples, but the data shows three groups: stock write-offs (negative quantity, 3,457 lines before R1, the same rows as R2's write-offs), positive-quantity lines with no customer that look like samples, and a few with adjustment descriptions such as "damaged", "missing" and "check". The audit log records the sub-type of each. 92 lines described only as "?" are unresolved. Five negative-price lines, all bad-debt adjustments (code B, -£11,062 to -£53,594, no customer), are rejected and logged, as the brief specifies. Their invoice numbers are unique, so R1 removes none of them.
 
 ## R6: Line totals
 (to be written)

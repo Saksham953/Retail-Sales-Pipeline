@@ -4,6 +4,8 @@ from sqlalchemy import text
 from pipeline.db import get_engine, run_sql_file
 from pipeline.rules import (apply_r1, r1_log_rows, apply_r2, r2_log_rows,
                             apply_r4, r4_log_rows)
+from pipeline.rules import (apply_r1, r1_log_rows, apply_r2, r2_log_rows,
+                            apply_r4, r4_log_rows, apply_r5, r5_log_rows)
 
 EXPECTED_R1_REMOVED = 34_335
 EXPECTED_R2 = {
@@ -87,3 +89,26 @@ def clean_r4(engine, batch_id):
     log = r4_log_rows(surviving, flags, batch_id)
     replace_rule_log(engine, "R4", log)
     print(f"  logged {len(log):,} R4 flags to data_quality_issue", flush=True)
+
+EXPECTED_R5 = {"is_zero_price": 6_202, "is_negative_price": 5}
+
+
+def clean_r5(engine, batch_id):
+    run_sql_file(engine, "sql/03_clean.sql")
+
+    df = load_staging(engine)
+
+    # Sanity check on the full staged table, before deduplication.
+    raw_flags = apply_r5(df)
+    counts = {name: int(raw_flags[name].sum()) for name in EXPECTED_R5}
+    assert counts == EXPECTED_R5, f"R5 counts {counts} do not match {EXPECTED_R5}"
+
+    # Log only the lines that survive R1, matching R4, so duplicates aren't logged twice.
+    surviving = df.loc[~apply_r1(df)]
+    flags = apply_r5(surviving)
+    for name in EXPECTED_R5:
+        print(f"R5: {name} after R1: {int(flags[name].sum()):,}")
+
+    log = r5_log_rows(surviving, flags, batch_id)
+    replace_rule_log(engine, "R5", log)
+    print(f"  logged {len(log):,} R5 issues to data_quality_issue", flush=True)
