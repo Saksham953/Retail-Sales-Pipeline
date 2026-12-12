@@ -86,3 +86,27 @@ def apply_r3(df):
         raw[float_text].str.replace(r"\.0$", "", regex=True).astype("int64")
     )
     return out, is_blank
+
+    # ---------- R4: non-product codes ----------
+
+def apply_r4(df, non_product_keys):
+    """R4: True for lines whose stock code is a non-product code.
+
+    Matching ignores case and surrounding spaces, so 'm' matches 'M'.
+    Lines are flagged, not removed.
+    """
+    key = df["stock_code"].fillna("").str.strip().str.upper()
+    return key.isin(non_product_keys)
+
+
+def r4_log_rows(df, flags, batch_id):
+    sub = df.loc[flags]
+    return pd.DataFrame({
+        "batch_id": batch_id,
+        "rule_id": "R4",
+        "source_row": sub["source_row"].astype(int),
+        "invoice": sub["invoice"],
+        "stock_code": sub["stock_code"],
+        "issue_detail": "Non-product code (postage, fee or adjustment), excluded from product revenue",
+        "action": "flagged",
+    })

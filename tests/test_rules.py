@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest 
 from pipeline.rules import apply_r2, apply_r3, PLACEHOLDER_CUSTOMER
+from pipeline.rules import apply_r2, apply_r3, apply_r4, PLACEHOLDER_CUSTOMER
 
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
@@ -33,3 +34,8 @@ def test_r3_rejects_unexpected_formats():
     df = pd.DataFrame({"customer_id": ["ABC"]})
     with pytest.raises(ValueError):
         apply_r3(df)
+
+def test_r4_matches_codes_case_insensitively_and_ignores_spaces():
+    df = pd.DataFrame({"stock_code": ["POST", "post", "M", "m", " DOT ", "84029E", None]})
+    flags = apply_r4(df, {"POST", "M", "DOT"})
+    assert flags.tolist() == [True, True, True, True, True, False, False]

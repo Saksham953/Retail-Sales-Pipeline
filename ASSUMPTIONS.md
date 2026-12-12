@@ -18,7 +18,7 @@ R2 (cancellations and write-offs): Nothing is removed. Cancellations (invoice st
 R3 (blank customer IDs): Checked in MySQL before writing the rule. All 1,067,371 lines are either blank (243,007) or a whole-number float stored as text, such as 13085.0 (824,364). No other formats occur. Blank IDs are kept and mapped to placeholder customer 0, and are excluded from per-customer metrics. Float IDs are converted to integers by stripping the .0 suffix.
 
 ## R4: Non-product codes
-(see Reference data above, then add how flagged lines are treated in the fact table)
+R4 (non-product codes): Exclusion follows non_product_codes.csv only, as the brief specifies. Codes are matched on an uppercase, trimmed key, so m matches M (5 lowercase lines). Before R1, 5,786 lines match. After R1 removes duplicates, 5,674 lines are flagged and excluded from product revenue. Five codes are not in the file but their descriptions show they are non-product: CRUK (CRUK Commission, 16 lines), B (Adjust bad debt, 6 lines), and ADJUST2 (Adjustment by Peter, 3 lines). These 25 lines are not flagged, because the file is the stated source of truth. Excluding them would change product revenue, so their effect is reported as a sensitivity figure in RESULTS.md. C3 and GIFT have no description and are left unflagged as unresolved.
 
 ## R5: Odd prices
 (to be written)
