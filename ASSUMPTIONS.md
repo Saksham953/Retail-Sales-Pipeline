@@ -1,5 +1,33 @@
-The Excel downloads I tried each held one sheet with 1,048,575 rows, which is Excel's row limit (1,048,576 including the header), so they were truncated. I used the CSV version, online_retail_II.csv, which contains all 1,067,371 rows. It is read as UTF-8 text with no type conversion. Customer IDs are stored as text with a .0 suffix from the source, and are normalised in the R3 step.
+# Assumptions
 
-A2 (reference data): Non-product codes are matched on an uppercase key, because MySQL's default collation is case-insensitive and M and m would otherwise collide. The raw code is kept beside the key.
+## Source
+- **Source file:** The Excel downloads I tried each held one sheet with 1,048,575 rows. That is Excel's row limit (1,048,576 including the header), so the data was truncated. I used `online_retail_II.csv`, which contains all 1,067,371 rows.
+- **Encoding:** Read as UTF-8 (the first attempt succeeded) with no type conversion. Customer IDs are stored as text with a `.0` suffix and are normalised in R3.
 
-A3 (FX): Rates are filled forward over every calendar day from the first rate to 31 Dec 2011. Each day stores the date of the rate used. Invoices dated before the first rate (30 Oct 2009) would have no earlier rate, and R7 will log them.
+## Reference data
+- **Non-product codes (R4):** Matched on an uppercase key, because MySQL's default collation is case-insensitive and `M` and `m` would otherwise collide. The raw code is kept beside the key. The `m` row was merged into `M`, leaving 11 codes from 12 rows.
+- **FX calendar (R7):** Rates are filled forward over every calendar day from the first rate (2009-10-30) to the last rate (2012-01-31), giving 824 days. The calendar runs past the invoice period, which is harmless because lookups only use dates in the data. Each day stores the date of the rate used (`rate_source_date`).
+
+## R1: Duplicates
+(to be written)
+
+## R2: Cancellations
+(to be written)
+
+## R3: Blank customer IDs
+(to be written)
+
+## R4: Non-product codes
+(see Reference data above, then add how flagged lines are treated in the fact table)
+
+## R5: Odd prices
+(to be written)
+
+## R6: Line totals
+(to be written)
+
+## R7: Currency conversion
+(see FX calendar above, then add: invoices before 2009-10-30 have no earlier rate and are logged, not filled with a later one)
+
+## R8: Country and region
+(to be written)
