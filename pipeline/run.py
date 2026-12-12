@@ -1,9 +1,18 @@
 from pipeline.stage import stage_raw
+from pipeline.reference import load_reference
 
 def main():
     batch_id, n_rows, df = stage_raw()
     print(f"Batch {batch_id}: staged {n_rows:,} rows")
     print(f"  per sheet: {df.groupby('source_sheet').size().to_dict()}")
+
+    print("== Stage raw data")
+    batch_id, n_rows, df = stage_raw()
+    print(f"Batch {batch_id}: staged {n_rows:,} rows")
+
+    print("== Load reference data")
+    load_reference()
+
 
     # Quick sanity checks on the raw data
     n_c = df["invoice"].fillna("").str.startswith("C").sum()

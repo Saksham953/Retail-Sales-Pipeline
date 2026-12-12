@@ -1,0 +1,5 @@
+The Excel downloads I tried each held one sheet with 1,048,575 rows, which is Excel's row limit (1,048,576 including the header), so they were truncated. I used the CSV version, online_retail_II.csv, which contains all 1,067,371 rows. It is read as UTF-8 text with no type conversion. Customer IDs are stored as text with a .0 suffix from the source, and are normalised in the R3 step.
+
+A2 (reference data): Non-product codes are matched on an uppercase key, because MySQL's default collation is case-insensitive and M and m would otherwise collide. The raw code is kept beside the key.
+
+A3 (FX): Rates are filled forward over every calendar day from the first rate to 31 Dec 2011. Each day stores the date of the rate used. Invoices dated before the first rate (30 Oct 2009) would have no earlier rate, and R7 will log them.
