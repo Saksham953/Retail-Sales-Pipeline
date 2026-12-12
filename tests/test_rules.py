@@ -5,6 +5,10 @@ from pipeline.rules import apply_r2, apply_r3, apply_r4, PLACEHOLDER_CUSTOMER
 from pipeline.rules import apply_r2, apply_r3, apply_r4, apply_r5, PLACEHOLDER_CUSTOMER
 from pipeline.rules import (apply_r2, apply_r3, apply_r4, apply_r5, apply_r6,
                             money, PLACEHOLDER_CUSTOMER)
+from datetime import date
+from decimal import Decimal
+from pipeline.rules import (apply_r2, apply_r3, apply_r4, apply_r5, apply_r6,
+                            apply_r7_lookup, apply_r7_usd, money, PLACEHOLDER_CUSTOMER)
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
     df = pd.DataFrame({
@@ -61,3 +65,32 @@ def test_r6_uses_exact_decimal_not_float():
 def test_r6_rounds_half_up_only_when_asked():
     assert money(Decimal("0.125")) == Decimal("0.13")
     assert money(Decimal("-0.125")) == Decimal("-0.13")
+
+def _fx():
+    return pd.DataFrame(
+        {
+            "gbp_usd": [Decimal("1.5620"), Decimal("1.5620"), Decimal("1.5620"), Decimal("1.5675")],
+            "rate_source_date": [date(2010, 12, 3)] * 3 + [date(2010, 12, 6)],
+        },
+        index=[date(2010, 12, 3), date(2010, 12, 4), date(2010, 12, 5), date(2010, 12, 6)],
+    )
+
+
+def test_r7_weekend_uses_most_recent_earlier_rate():
+    df = pd.DataFrame({"invoice_date": ["2010-12-04 10:00:00"]})
+    look = apply_r7_lookup(df, _fx())
+    assert look["rate"].iloc[0] == Decimal("1.5620")
+    assert look["rate_source_date"].iloc[0] == date(2010, 12, 3)
+
+
+def test_r7_flags_dates_with_no_rate_instead_of_using_a_later_one():
+    df = pd.DataFrame({"invoice_date": ["2010-12-02 10:00:00"]})
+    look = apply_r7_lookup(df, _fx())
+    assert look["has_rate"].tolist() == [False]
+
+
+def test_r7_usd_is_exact_decimal():
+    gbp = pd.Series([Decimal("10.00")], dtype=object)
+    look = pd.DataFrame({"rate": [Decimal("1.5620")], "has_rate": [True]})
+    usd = apply_r7_usd(gbp, look)
+    assert usd.iloc[0] == Decimal("15.6200")

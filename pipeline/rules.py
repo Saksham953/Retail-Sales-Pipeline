@@ -175,3 +175,46 @@ def apply_r6(df):
 def money(value):
     """Round to 2 decimal places. Call this only on final output, never mid-calculation."""
     return value.quantize(CENTS, rounding=ROUND_HALF_UP)
+
+# ---------- R7: convert to USD ----------
+
+def apply_r7_lookup(df, fx_daily):
+    """R7: find the GBP/USD rate for each line's invoice date.
+
+    fx_daily is indexed by calendar_date (datetime.date) and has columns
+    gbp_usd (Decimal) and rate_source_date (date). It is already forward-filled,
+    so a weekend date finds the most recent earlier rate, never a later one.
+    Returns rate, rate_source_date and has_rate for each line.
+    """
+    day = pd.to_datetime(df["invoice_date"], format="%Y-%m-%d %H:%M:%S").dt.date
+    out = pd.DataFrame(index=df.index)
+    out["rate"] = day.map(fx_daily["gbp_usd"])
+    out["rate_source_date"] = day.map(fx_daily["rate_source_date"])
+    out["has_rate"] = out["rate"].notna()
+    return out
+
+
+def apply_r7_usd(gbp_totals, lookup):
+    """Convert GBP line totals to USD using the looked-up rate.
+
+    Returns Decimal USD values, or None where no rate exists. No rounding here.
+    """
+    return pd.Series(
+        [g * r if ok else None
+         for g, r, ok in zip(gbp_totals, lookup["rate"], lookup["has_rate"])],
+        index=gbp_totals.index, dtype=object,
+    )
+
+
+def r7_log_rows(df, lookup, batch_id):
+    """Log only lines with no rate. Expected count is 0 for this dataset."""
+    sub = df.loc[~lookup["has_rate"]]
+    return pd.DataFrame({
+        "batch_id": batch_id,
+        "rule_id": "R7",
+        "source_row": sub["source_row"].astype(int),
+        "invoice": sub["invoice"],
+        "stock_code": sub["stock_code"],
+        "issue_detail": "No GBP/USD rate on or before the invoice date, excluded from USD",
+        "action": "rejected",
+    })

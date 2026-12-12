@@ -27,7 +27,7 @@ R5 (odd prices): Zero-price lines are flagged and kept. They contribute £0 to r
 R6 (line totals): gross_gbp is quantity × price, computed with Decimal from the text values. Floats are never used. The product of a whole-number quantity and a two-decimal price is exact, so no rounding is needed at this step. The fact table will store the exact value. Rounding to 2 decimal places happens only when a figure is reported, using round-half-up, after all conversions are complete. Both quantity and price passed a format check in MySQL before the rule was written (0 malformed values in either column).
 
 ## R7: Currency conversion
-(see FX calendar above, then add: invoices before 2009-10-30 have no earlier rate and are logged, not filled with a later one)
+R7 input checks: invoice_date is stored as ISO text (2009-12-01 07:46:00). All 1,067,371 values convert to DATETIME, with 0 unparsed. The first invoice is 1 Dec 2009 and the last is 9 Dec 2011, both within the FX calendar (30 Oct 2009 to 31 Jan 2012). No invoice precedes the first rate, so R7 logs no pre-rate lines.
 
 ## R8: Country and region
 (to be written)
