@@ -19,7 +19,9 @@ def read_workbook(path=EXCEL_PATH):
     """Read every sheet as text. Blank cells become None (NULL)."""
     frames = []
     for sheet in SHEETS:
+        print(f"Reading sheet '{sheet}'... (this can take a few minutes)", flush=True)
         df = pd.read_excel(path, sheet_name=sheet, dtype=str)
+        print(f"  read {len(df):,} rows", flush=True)
         df = df.astype(object).where(df.notna(), None)
         df = df.rename(columns=RENAME)
         df["source_sheet"] = sheet
@@ -41,10 +43,13 @@ def stage_raw(path=EXCEL_PATH):
             "customer_id", "country"]
 
     with engine.begin() as conn:
-        # Truncate-and-reload makes reruns safe: the source file is the same,
-        # so the staging table should match it exactly, not accumulate copies.
+        # Truncate-and-reload: the source file is static, so the staging
+        # table should mirror it exactly rather than accumulate copies.
         conn.execute(text("TRUNCATE TABLE stg_retail_raw"))
 
+    print(f"Inserting {len(df):,} rows into MySQL... (several minutes)", flush=True)
     df[cols].to_sql("stg_retail_raw", engine, if_exists="append",
-                    index=False, chunksize=10_000, method="multi")
+                    index=False, chunksize=5_000)
+    print("Insert complete.", flush=True)
+
     return batch_id, len(df), df

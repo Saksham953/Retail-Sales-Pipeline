@@ -5,4 +5,4 @@ load_dotenv()
 
 DB_URL = os.environ["DB_URL"]
 EXCEL_PATH = os.environ.get("EXCEL_PATH", "data/raw/online_retail_II.xlsx")
-SHEETS = ["Year 2009-2010", "Year 2010-2011"]
+SHEETS = ["cbd1e6a4-7ac8-42c8-bdb6-46a1950"]
