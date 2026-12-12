@@ -24,7 +24,7 @@ R4 (non-product codes): Exclusion follows non_product_codes.csv only, as the bri
 R5 (odd prices): Zero-price lines are flagged and kept. They contribute £0 to revenue, because revenue is quantity × price. Before R1 there are 6,202 zero-price lines. After R1, 6,014 remain. The brief calls them free samples, but the data shows three groups: stock write-offs (negative quantity, 3,457 lines before R1, the same rows as R2's write-offs), positive-quantity lines with no customer that look like samples, and a few with adjustment descriptions such as "damaged", "missing" and "check". The audit log records the sub-type of each. 92 lines described only as "?" are unresolved. Five negative-price lines, all bad-debt adjustments (code B, -£11,062 to -£53,594, no customer), are rejected and logged, as the brief specifies. Their invoice numbers are unique, so R1 removes none of them.
 
 ## R6: Line totals
-(to be written)
+R6 (line totals): gross_gbp is quantity × price, computed with Decimal from the text values. Floats are never used. The product of a whole-number quantity and a two-decimal price is exact, so no rounding is needed at this step. The fact table will store the exact value. Rounding to 2 decimal places happens only when a figure is reported, using round-half-up, after all conversions are complete. Both quantity and price passed a format check in MySQL before the rule was written (0 malformed values in either column).
 
 ## R7: Currency conversion
 (see FX calendar above, then add: invoices before 2009-10-30 have no earlier rate and are logged, not filled with a later one)

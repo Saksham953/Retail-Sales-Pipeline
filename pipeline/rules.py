@@ -154,3 +154,24 @@ def r5_log_rows(df, flags, batch_id):
         "action": "rejected",
     }))
     return pd.concat(rows, ignore_index=True)
+
+# ---------- R6: line totals ----------
+
+from decimal import Decimal, ROUND_HALF_UP
+
+CENTS = Decimal("0.01")
+
+
+def apply_r6(df):
+    """R6: exact line total, quantity x price, as Decimal.
+
+    No rounding happens here. Floats are never used, because
+    0.1 + 0.2 style errors would change the totals.
+    """
+    totals = [Decimal(q) * Decimal(p) for q, p in zip(df["quantity"], df["price"])]
+    return pd.Series(totals, index=df.index, dtype=object)
+
+
+def money(value):
+    """Round to 2 decimal places. Call this only on final output, never mid-calculation."""
+    return value.quantize(CENTS, rounding=ROUND_HALF_UP)

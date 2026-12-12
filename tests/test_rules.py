@@ -3,7 +3,8 @@ import pytest
 from pipeline.rules import apply_r2, apply_r3, PLACEHOLDER_CUSTOMER
 from pipeline.rules import apply_r2, apply_r3, apply_r4, PLACEHOLDER_CUSTOMER
 from pipeline.rules import apply_r2, apply_r3, apply_r4, apply_r5, PLACEHOLDER_CUSTOMER
-
+from pipeline.rules import (apply_r2, apply_r3, apply_r4, apply_r5, apply_r6,
+                            money, PLACEHOLDER_CUSTOMER)
 
 def test_r2_separates_cancellations_write_offs_and_anomalies():
     df = pd.DataFrame({
@@ -46,3 +47,17 @@ def test_r5_flags_zero_and_rejects_negative_prices():
     f = apply_r5(df)
     assert f["is_zero_price"].tolist() == [False, True, False, False, True]
     assert f["is_negative_price"].tolist() == [False, False, True, False, False]
+
+from decimal import Decimal
+
+
+def test_r6_uses_exact_decimal_not_float():
+    # 3 x 0.1 is 0.30000000000000004 in float arithmetic; Decimal keeps 0.3.
+    df = pd.DataFrame({"quantity": ["3", "-2"], "price": ["0.1", "1.25"]})
+    totals = apply_r6(df)
+    assert totals.tolist() == [Decimal("0.3"), Decimal("-2.50")]
+
+
+def test_r6_rounds_half_up_only_when_asked():
+    assert money(Decimal("0.125")) == Decimal("0.13")
+    assert money(Decimal("-0.125")) == Decimal("-0.13")
