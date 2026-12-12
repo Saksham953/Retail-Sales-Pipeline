@@ -12,7 +12,7 @@
 R1 (duplicates): A row is a duplicate when all eight source fields (Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country) match an earlier row exactly. Comparison is case-sensitive, does not ignore spaces, and treats blanks as equal to other blanks. The first occurrence is kept. Each removed row is logged with its source line number. Checked in MySQL with a binary-collation DISTINCT: removed 34,335 rows, leaving 1,033,036.
 
 ## R2: Cancellations
-(to be written)
+R2 (cancellations and write-offs): Nothing is removed. Cancellations (invoice starts with C): 19,494 lines, flagged is_cancellation. Write-offs (normal invoice, negative quantity): 3,457 lines, flagged is_write_off. One cancellation line has positive quantity (source row 76801, invoice C496350, stock code M, "Manual", £373.57, no customer). It is flagged cancel_sign_anomaly. Its stock code marks it as a manual adjustment, not a sale, so it is excluded from revenue here and also excluded by R4.
 
 ## R3: Blank customer IDs
 (to be written)
