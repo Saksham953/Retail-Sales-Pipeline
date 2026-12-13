@@ -1,6 +1,6 @@
 from pipeline.stage import stage_raw
 from pipeline.reference import load_reference
-from pipeline.clean import clean_r1, clean_r2, clean_r4, clean_r5, clean_r7
+from pipeline.clean import clean_audit_changes, clean_r1, clean_r2, clean_r4, clean_r5, clean_r7
 from pipeline.db import get_engine
 from pipeline.star import load_star
 
@@ -29,10 +29,14 @@ def main():
 
     print("== Clean: R7 currency")
     clean_r7(engine, batch_id)
+
+    print("== Clean: R3 and R8 audit log")
+    clean_audit_changes(engine, batch_id)
     
     print("== Star schema: load dimensions and fact table")
     load_star()
-
+    
+    
 
 if __name__ == "__main__":
     main()

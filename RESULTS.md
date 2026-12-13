@@ -55,10 +55,12 @@ Net product revenue, as defined in ASSUMPTIONS.md. GBP and USD, rounded to 2 pla
 | rule_id | action | issue_detail | issues |
 |---|---|---|---|
 | R1 | removed | Exact duplicate of an earlier row | 34335 |
-| R2 | flagged | Cancellation invoice (C prefix) | 19494 |
+| R2 | flagged | Cancellation invoice (C prefix) | 19104 |
 | R2 | flagged | Cancellation invoice with positive quantity | 1 |
-| R2 | flagged | Negative quantity on a normal invoice (stock write-off) | 3457 |
+| R2 | flagged | Negative quantity on a normal invoice (stock write-off) | 3393 |
+| R3 | mapped | Blank Customer ID mapped to placeholder customer 0 | 235146 |
 | R4 | flagged | Non-product code (postage, fee or adjustment), excluded from product revenue | 5674 |
 | R5 | flagged | Zero price, negative quantity (stock write-off), revenue 0 | 3393 |
 | R5 | flagged | Zero price, positive quantity (free sample), revenue 0 | 2621 |
 | R5 | rejected | Negative price (bad-debt adjustment), rejected as a data error | 5 |
+| R8 | mapped | Country maps to Unknown, kept as Unknown | 813 |
