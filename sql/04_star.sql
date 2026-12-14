@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS fact_invoice_line (
   date_key             INT NOT NULL,
   invoice_ts           DATETIME NOT NULL,
   quantity             INT NOT NULL,
-  unit_price_gbp       DECIMAL(12,2) NOT NULL,
+  unit_price_gbp       DECIMAL(12,4) NOT NULL,
   gross_gbp            DECIMAL(14,4) NOT NULL,
   gbp_usd_rate         DECIMAL(10,6) NOT NULL,
   rate_source_date     DATE NOT NULL,
